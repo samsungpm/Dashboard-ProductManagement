@@ -7710,11 +7710,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
             };
             const handleAdminLock = () => { setEditMode(false); setShowAdminInput(false); setAdminPassword(''); setAdminError(false); };
 
+            const sortedProducts = useMemo(() =>
+                [...products].sort((a, b) => new Date(b.launch || 0) - new Date(a.launch || 0))
+            , [products]);
+
             const filtered = useMemo(() => {
                 const q = search.trim().toLowerCase();
-                if (!q) return products;
-                return products.filter(p => p.name.toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q));
-            }, [products, search]);
+                if (!q) return sortedProducts;
+                return sortedProducts.filter(p => p.name.toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q));
+            }, [sortedProducts, search]);
 
             const selected = products.find(p => p.id === selectedId) || null;
 
@@ -7729,6 +7733,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
                 if (!window.confirm('Supprimer definitivement ce produit du catalogue (toutes pages) ?')) return;
                 setProducts(prev => prev.filter(p => p.id !== id));
                 if (selectedId === id) setSelectedId(null);
+            };
+            const duplicateProduct = () => {
+                if (!selected) return;
+                const copy = JSON.parse(JSON.stringify(selected));
+                copy.id = slugify(selected.name) + '-copie-' + Date.now().toString(36);
+                copy.name = selected.name + ' (copie)';
+                copy.code = '';
+                setProducts(prev => [...prev, copy]);
+                setSelectedId(copy.id);
             };
             const handleExport = () => {
                 const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
@@ -7787,6 +7800,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
                             <p className=&quot;text-xs text-gray-400&quot;>{products.length} produits - geres depuis cette page unique</p>
                         </div>
                         <div className=&quot;flex items-center gap-2&quot;>
+                            <button onClick={duplicateProduct} disabled={!selected} title={selected ? `Dupliquer ${selected.name}` : 'Selectionnez un produit a dupliquer'} className=&quot;text-xs font-semibold px-3 py-2 border border-gray-300 rounded-full text-gray-700 bg-white hover:bg-black hover:text-white transition-colors flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none&quot;>
+                                <Plus className=&quot;w-3.5 h-3.5&quot; /> Dupliquer
+                            </button>
                             <button onClick={handleExport} className=&quot;text-xs font-semibold px-3 py-2 border border-gray-300 rounded-full text-gray-700 bg-white hover:bg-black hover:text-white transition-colors flex items-center gap-1&quot;>
                                 <Download className=&quot;w-3.5 h-3.5&quot; /> Exporter (JSON)
                             </button>
