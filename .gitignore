@@ -23,3 +23,7 @@ roadmap-gp-data*.json
 
 # Support de formation interne (contient login/mdp ajoutés à la main, pas à versionner)
 Formation Galaxy Hub.pptx
+
+# Administration locale : admin.html ne doit pas être publié sur GitHub Pages ; backups/ = copies de index.html avant publication
+admin.html
+backups/
