@@ -3995,10 +3995,6 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
             opacity: 1;
         }
 
-        /* Style spécifique pour la zone de code Admin */
-        #admin-export {
-            tab-size: 4;
-        }
     </style>
 </head>
 <body class=&quot;bg-gray-50 font-sans text-gray-800 min-h-screen p-4 md:p-8&quot;>
@@ -4020,33 +4016,6 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
         <button id=&quot;btn-tab-referencement&quot; onclick=&quot;switchTab('referencement')&quot; class=&quot;px-5 py-2.5 rounded-full text-sm font-bold shadow-sm border border-gray-200 transition-all&quot;>
             <i data-lucide=&quot;list&quot; class=&quot;w-4 h-4 inline-block mr-1&quot;></i> Référencement
         </button>
-        <button id=&quot;btn-tab-editor&quot; onclick=&quot;switchTab('editor')&quot; class=&quot;hidden px-5 py-2.5 rounded-full text-sm font-bold shadow-sm border border-yellow-300 bg-yellow-50 text-yellow-800 transition-all&quot;>
-            <i data-lucide=&quot;edit-3&quot; class=&quot;w-4 h-4 inline-block mr-1&quot;></i> Editeur
-        </button>
-        <button id=&quot;btn-admin-lock&quot; onclick=&quot;toggleAdminPanel()&quot; class=&quot;px-5 py-2.5 rounded-full text-sm font-bold shadow-sm border border-gray-200 transition-all text-gray-400 hover:text-gray-600&quot;>
-            <i data-lucide=&quot;lock&quot; class=&quot;w-4 h-4 inline-block&quot;></i>
-        </button>
-    </div>
-
-    <!-- PANNEAU MOT DE PASSE ADMIN -->
-    <div id=&quot;admin-password-panel&quot; class=&quot;hidden max-w-sm mx-auto -mt-4 mb-2 bg-[#003057] text-white rounded-xl shadow-lg p-3 flex items-center gap-2 relative z-20&quot;>
-        <i data-lucide=&quot;lock&quot; class=&quot;w-4 h-4 text-yellow-400 shrink-0&quot;></i>
-        <input type=&quot;password&quot; id=&quot;admin-pwd-input&quot; placeholder=&quot;Mot de passe&quot; class=&quot;flex-1 px-2 py-1 rounded text-gray-800 text-sm focus:outline-none&quot; onkeydown=&quot;if(event.key==='Enter') handleAdminUnlock();&quot;>
-        <button onclick=&quot;handleAdminUnlock()&quot; class=&quot;bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded hover:bg-yellow-300&quot;>Accéder</button>
-    </div>
-    <p id=&quot;admin-pwd-error&quot; class=&quot;hidden text-center text-red-500 text-xs font-bold mb-6&quot;>Mot de passe incorrect.</p>
-
-    <!-- BANDEAU MODE EDITION -->
-    <div id=&quot;edit-mode-banner&quot; class=&quot;hidden max-w-[1400px] mx-auto mb-6 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2&quot;>
-        <span class=&quot;text-xs font-bold text-yellow-800&quot;>Mode édition activé — les modifications sont enregistrées dans ce navigateur</span>
-        <div class=&quot;flex items-center gap-2&quot;>
-            <button onclick=&quot;exportRoadmapData()&quot; class=&quot;flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg transition-colors&quot;>
-                <i data-lucide=&quot;download&quot; class=&quot;w-4 h-4&quot;></i> Exporter (JSON)
-            </button>
-            <button onclick=&quot;resetRoadmapData()&quot; class=&quot;flex items-center gap-1.5 text-xs font-bold text-yellow-800 border border-yellow-300 hover:bg-yellow-100 px-3 py-1.5 rounded-lg transition-colors&quot;>
-                <i data-lucide=&quot;rotate-ccw&quot; class=&quot;w-4 h-4&quot;></i> Réinitialiser
-            </button>
-        </div>
     </div>
 
     <!-- CONTENU : ONGLET ROADMAP -->
@@ -4138,11 +4107,6 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
                 </table>
             </div>
         </div>
-    </div>
-
-    <!-- CONTENU : ONGLET EDITEUR -->
-    <div id=&quot;tab-editor&quot; class=&quot;hidden tab-content&quot;>
-        <div class=&quot;max-w-[1400px] mx-auto&quot; id=&quot;editor-root&quot;></div>
     </div>
     <!-- LOGIQUE JAVASCRIPT -->
     <script>
@@ -4303,17 +4267,9 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
         ];
 
         function loadRoadmapData() {
-            try {
-                const saved = localStorage.getItem('galaxyBookEditData');
-                if (saved) return JSON.parse(saved);
-            } catch (e) {}
             return JSON.parse(JSON.stringify(baseRoadmapData));
         }
-        function saveRoadmapData() {
-            try { localStorage.setItem('galaxyBookEditData', JSON.stringify(roadmapData)); } catch (e) {}
-        }
         let roadmapData = loadRoadmapData();
-        let editMode = false;
         // --- GESTION DES DATES ---
         const monthNamesMap = {
             'janvier': 0, 'février': 1, 'mars': 2, 'avril': 3, 'mai': 4, 'juin': 5,
@@ -4342,7 +4298,7 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
 
         // --- GESTION DES ONGLETS ---
         function switchTab(tabId) {
-            const tabs = ['roadmap', 'comparator', 'referencement', 'editor'];
+            const tabs = ['roadmap', 'comparator', 'referencement'];
 
             tabs.forEach(tab => {
                 const tabEl = document.getElementById(`tab-${tab}`);
@@ -4352,19 +4308,10 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
                 if(tab === tabId) {
                     tabEl.classList.remove('hidden');
                     btnEl.classList.remove('hidden');
-                    if (tab === 'editor') {
-                        btnEl.className = &quot;px-5 py-2.5 rounded-full text-sm font-bold shadow-md transition-all bg-yellow-400 text-yellow-900&quot;;
-                    } else {
                         btnEl.className = &quot;px-5 py-2.5 rounded-full text-sm font-bold shadow-md transition-all bg-blue-600 text-white&quot;;
-                    }
                 } else {
                     tabEl.classList.add('hidden');
-                    if (tab === 'editor') {
-                        if (!editMode) { btnEl.classList.add('hidden'); }
-                        btnEl.className = (editMode ? '' : 'hidden ') + &quot;px-5 py-2.5 rounded-full text-sm font-bold shadow-sm border border-yellow-300 bg-yellow-50 text-yellow-800 transition-all&quot;;
-                    } else {
                         btnEl.className = &quot;px-5 py-2.5 rounded-full text-sm font-bold shadow-sm border border-gray-200 transition-all text-gray-600 bg-white hover:bg-gray-50&quot;;
-                    }
                 }
             });
 
@@ -4372,7 +4319,6 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
             if(tabId === 'roadmap') renderTimeline();
             if(tabId === 'comparator') initComparator();
             if(tabId === 'referencement') renderReferencement();
-            if(tabId === 'editor') renderEditor();
         }
 
         // --- INITIALISATION DE LA TIMELINE ---
@@ -4945,190 +4891,6 @@ window.addEventListener('message', function(e){ if(e.data &amp;&amp; e.data.sams
             });
 
             tbody.innerHTML = html;
-        }
-
-        // --- MODE EDITION (MOT DE PASSE &quot;admin&quot;) ---
-        function toggleAdminPanel() {
-            if (editMode) { handleAdminLock(); return; }
-            const panel = document.getElementById('admin-password-panel');
-            panel.classList.toggle('hidden');
-            document.getElementById('admin-pwd-error').classList.add('hidden');
-        }
-
-        function handleAdminUnlock() {
-            const pwd = document.getElementById('admin-pwd-input').value;
-            if (pwd === 'admin') {
-                editMode = true;
-                document.getElementById('admin-password-panel').classList.add('hidden');
-                document.getElementById('admin-pwd-error').classList.add('hidden');
-                document.getElementById('admin-pwd-input').value = '';
-                document.getElementById('edit-mode-banner').classList.remove('hidden');
-                const lockBtn = document.getElementById('btn-admin-lock');
-                lockBtn.innerHTML = '<i data-lucide=&quot;unlock&quot; class=&quot;w-4 h-4 inline-block&quot;></i>';
-                lockBtn.classList.add('bg-yellow-100', 'text-yellow-700');
-                lucide.createIcons({ root: lockBtn });
-                switchTab('editor');
-            } else {
-                document.getElementById('admin-pwd-error').classList.remove('hidden');
-            }
-        }
-
-        function handleAdminLock() {
-            editMode = false;
-            document.getElementById('edit-mode-banner').classList.add('hidden');
-            const lockBtn = document.getElementById('btn-admin-lock');
-            lockBtn.innerHTML = '<i data-lucide=&quot;lock&quot; class=&quot;w-4 h-4 inline-block&quot;></i>';
-            lockBtn.classList.remove('bg-yellow-100', 'text-yellow-700');
-            lucide.createIcons({ root: lockBtn });
-            switchTab('roadmap');
-        }
-
-        function exportRoadmapData() {
-            const blob = new Blob([JSON.stringify(roadmapData, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'galaxy-book-data.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function resetRoadmapData() {
-            if (!confirm(&quot;Réinitialiser toutes les modifications et revenir aux données d'origine ?&quot;)) return;
-            roadmapData = JSON.parse(JSON.stringify(baseRoadmapData));
-            saveRoadmapData();
-            renderTimeline();
-            initComparator();
-            renderReferencement();
-            renderEditor();
-        }
-
-        function escAttr(str) {
-            return String(str == null ? '' : str).replace(/&amp;/g, '&amp;amp;').replace(/&quot;/g, '&amp;quot;').replace(/</g, '&amp;lt;').replace(/>/g, '&amp;gt;');
-        }
-
-        function updateModelField(modelIdx, field, value) {
-            roadmapData[modelIdx][field] = value;
-            saveRoadmapData();
-        }
-
-        function updateVariantField(modelIdx, variantIdx, field, value) {
-            roadmapData[modelIdx].variants[variantIdx][field] = value;
-            saveRoadmapData();
-        }
-
-        function addModel() {
-            roadmapData.push({ id: 'modele-' + Date.now(), name: 'Nouveau modèle', image: '', startDate: 'Janvier 2026', endDate: 'Janvier 2027', options: {}, variants: [] });
-            saveRoadmapData();
-            renderEditor();
-        }
-
-        function removeModel(modelIdx) {
-            if (!confirm('Supprimer ce modèle et toutes ses variantes ?')) return;
-            roadmapData.splice(modelIdx, 1);
-            saveRoadmapData();
-            renderEditor();
-        }
-
-        function addVariant(modelIdx) {
-            roadmapData[modelIdx].variants.push({ screenSize: '', processor: '', ram: '', rom: '', cg: '', os: 'Windows 11 Pro', sku: '' });
-            saveRoadmapData();
-            renderEditor();
-        }
-
-        function removeVariant(modelIdx, variantIdx) {
-            if (!confirm('Supprimer cette variante ?')) return;
-            roadmapData[modelIdx].variants.splice(variantIdx, 1);
-            saveRoadmapData();
-            renderEditor();
-        }
-
-        // Affiche l'editeur de donnees (modeles + variantes)
-        function renderEditor() {
-            const root = document.getElementById('editor-root');
-            if (!root) return;
-
-            let html = `
-                <div class=&quot;flex justify-end mb-4&quot;>
-                    <button onclick=&quot;addModel()&quot; class=&quot;flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors&quot;>
-                        <i data-lucide=&quot;plus&quot; class=&quot;w-4 h-4&quot;></i> Ajouter un modèle
-                    </button>
-                </div>
-                <div class=&quot;space-y-6&quot;>
-            `;
-
-            roadmapData.forEach((model, mIdx) => {
-                html += `
-                    <div class=&quot;bg-white rounded-2xl border border-gray-200 shadow-sm p-4 md:p-6&quot;>
-                        <div class=&quot;grid grid-cols-1 md:grid-cols-4 gap-3 mb-4&quot;>
-                            <div class=&quot;md:col-span-2&quot;>
-                                <label class=&quot;block text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-1&quot;>Nom du modèle</label>
-                                <input type=&quot;text&quot; value=&quot;${escAttr(model.name)}&quot; onchange=&quot;updateModelField(${mIdx},'name',this.value)&quot; class=&quot;w-full p-2 border border-gray-300 rounded-lg text-sm font-bold&quot;>
-                            </div>
-                            <div>
-                                <label class=&quot;block text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-1&quot;>Date de début</label>
-                                <input type=&quot;text&quot; value=&quot;${escAttr(model.startDate)}&quot; onchange=&quot;updateModelField(${mIdx},'startDate',this.value)&quot; class=&quot;w-full p-2 border border-gray-300 rounded-lg text-sm&quot;>
-                            </div>
-                            <div>
-                                <label class=&quot;block text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-1&quot;>Date de fin</label>
-                                <input type=&quot;text&quot; value=&quot;${escAttr(model.endDate)}&quot; onchange=&quot;updateModelField(${mIdx},'endDate',this.value)&quot; class=&quot;w-full p-2 border border-gray-300 rounded-lg text-sm&quot;>
-                            </div>
-                            <div class=&quot;md:col-span-3&quot;>
-                                <label class=&quot;block text-[10px] font-bold text-gray-500 uppercase tracking-wide mb-1&quot;>URL de l'image</label>
-                                <input type=&quot;text&quot; value=&quot;${escAttr(model.image)}&quot; onchange=&quot;updateModelField(${mIdx},'image',this.value)&quot; class=&quot;w-full p-2 border border-gray-300 rounded-lg text-sm font-mono text-xs&quot;>
-                            </div>
-                            <div class=&quot;flex items-end&quot;>
-                                <button onclick=&quot;removeModel(${mIdx})&quot; class=&quot;w-full flex items-center justify-center gap-1.5 text-xs font-bold text-red-600 border border-red-200 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors&quot;>
-                                    <i data-lucide=&quot;trash-2&quot; class=&quot;w-4 h-4&quot;></i> Supprimer le modèle
-                                </button>
-                            </div>
-                        </div>
-                        <div class=&quot;overflow-x-auto&quot;>
-                            <table class=&quot;min-w-full text-xs divide-y divide-gray-100&quot;>
-                                <thead class=&quot;bg-gray-50&quot;>
-                                    <tr>
-                                        <th class=&quot;px-2 py-2 text-left font-bold text-gray-500 uppercase&quot;>Écran</th>
-                                        <th class=&quot;px-2 py-2 text-left font-bold text-gray-500 uppercase&quot;>Processeur</th>
-                                        <th class=&quot;px-2 py-2 text-left font-bold text-gray-500 uppercase&quot;>RAM</th>
-                                        <th class=&quot;px-2 py-2 text-left font-bold text-gray-500 uppercase&quot;>Stockage</th>
-                                        <th class=&quot;px-2 py-2 text-left font-bold text-gray-500 uppercase&quot;>Carte Graphique</th>
-                                        <th class=&quot;px-2 py-2 text-left font-bold text-gray-500 uppercase&quot;>OS</th>
-                                        <th class=&quot;px-2 py-2 text-left font-bold text-gray-500 uppercase&quot;>SKU</th>
-                                        <th class=&quot;px-2 py-2&quot;></th>
-                                    </tr>
-                                </thead>
-                                <tbody class=&quot;divide-y divide-gray-50&quot;>
-                                    ${model.variants.map((v, vIdx) => `
-                                        <tr class=&quot;hover:bg-gray-50&quot;>
-                                            <td class=&quot;px-2 py-1.5&quot;><input type=&quot;text&quot; value=&quot;${escAttr(v.screenSize)}&quot; onchange=&quot;updateVariantField(${mIdx},${vIdx},'screenSize',this.value)&quot; class=&quot;w-full min-w-[70px] p-1.5 border border-gray-200 rounded-md&quot;></td>
-                                            <td class=&quot;px-2 py-1.5&quot;><input type=&quot;text&quot; value=&quot;${escAttr(v.processor)}&quot; onchange=&quot;updateVariantField(${mIdx},${vIdx},'processor',this.value)&quot; class=&quot;w-full min-w-[110px] p-1.5 border border-gray-200 rounded-md&quot;></td>
-                                            <td class=&quot;px-2 py-1.5&quot;><input type=&quot;text&quot; value=&quot;${escAttr(v.ram)}&quot; onchange=&quot;updateVariantField(${mIdx},${vIdx},'ram',this.value)&quot; class=&quot;w-full min-w-[70px] p-1.5 border border-gray-200 rounded-md&quot;></td>
-                                            <td class=&quot;px-2 py-1.5&quot;><input type=&quot;text&quot; value=&quot;${escAttr(v.rom)}&quot; onchange=&quot;updateVariantField(${mIdx},${vIdx},'rom',this.value)&quot; class=&quot;w-full min-w-[70px] p-1.5 border border-gray-200 rounded-md&quot;></td>
-                                            <td class=&quot;px-2 py-1.5&quot;><input type=&quot;text&quot; value=&quot;${escAttr(v.cg)}&quot; onchange=&quot;updateVariantField(${mIdx},${vIdx},'cg',this.value)&quot; class=&quot;w-full min-w-[90px] p-1.5 border border-gray-200 rounded-md&quot;></td>
-                                            <td class=&quot;px-2 py-1.5&quot;><input type=&quot;text&quot; value=&quot;${escAttr(v.os)}&quot; onchange=&quot;updateVariantField(${mIdx},${vIdx},'os',this.value)&quot; class=&quot;w-full min-w-[110px] p-1.5 border border-gray-200 rounded-md&quot;></td>
-                                            <td class=&quot;px-2 py-1.5&quot;><input type=&quot;text&quot; value=&quot;${escAttr(v.sku)}&quot; onchange=&quot;updateVariantField(${mIdx},${vIdx},'sku',this.value)&quot; class=&quot;w-full min-w-[120px] p-1.5 border border-gray-200 rounded-md font-mono&quot;></td>
-                                            <td class=&quot;px-2 py-1.5&quot;>
-                                                <button onclick=&quot;removeVariant(${mIdx},${vIdx})&quot; class=&quot;text-gray-400 hover:text-red-600 p-1&quot;>
-                                                    <i data-lucide=&quot;trash-2&quot; class=&quot;w-3.5 h-3.5&quot;></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                        <button onclick=&quot;addVariant(${mIdx})&quot; class=&quot;mt-3 flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors&quot;>
-                            <i data-lucide=&quot;plus&quot; class=&quot;w-4 h-4&quot;></i> Ajouter une variante
-                        </button>
-                    </div>
-                `;
-            });
-
-            html += `</div>`;
-            root.innerHTML = html;
-            lucide.createIcons({ root: root });
         }
 
         // --- IMPRESSION / EXPORT PDF ---
